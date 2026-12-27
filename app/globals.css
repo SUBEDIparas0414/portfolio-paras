@@ -1,0 +1,33 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    /* Base colour: #0F0F0F */
+    --background: 0 0% 5.9%;
+    --foreground: 0 0% 95%;
+    --card: 0 0% 8.5%;
+    --card-foreground: 0 0% 95%;
+    --primary: 231 100% 78%;
+    --primary-foreground: 0 0% 5.9%;
+    --secondary: 0 0% 12%;
+    --secondary-foreground: 0 0% 95%;
+    --muted: 0 0% 12%;
+    --muted-foreground: 0 0% 64%;
+    --accent: 14 100% 79%;
+    --accent-foreground: 0 0% 5.9%;
+    --border: 0 0% 17%;
+    --input: 0 0% 17%;
+    --ring: 231 100% 78%;
+    --radius: 0.9rem;
+  }
+  * { @apply border-border; }
+  html { scroll-behavior: smooth; }
+  body { @apply bg-background text-foreground font-sans antialiased; }
+  h1, h2, h3 { @apply font-heading tracking-tight; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: .01ms !important; transition: none !important; }
+  html { scroll-behavior: auto; }
+}
