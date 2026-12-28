@@ -1,31 +1,26 @@
-"use client";
-import { motion } from "framer-motion";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { Card } from "@/components/ui/card";
-import { qa } from "@/lib/data";
+import Image from "next/image";
+import { Plus } from "lucide-react";
+import { profile, qa } from "@/lib/data";
 
 export function AskMe() {
   return (
-    <section id="about" className="border-t py-20">
-      <motion.div
-        initial={{ opacity: 0, y: 30 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true, margin: "-80px" }} transition={{ duration: 0.7 }}
-        className="container grid gap-10 md:grid-cols-[1fr_2fr]"
-      >
-        <div>
-          <h2 className="text-3xl font-bold sm:text-4xl">Ask me anything</h2>
-          <p className="mt-3 max-w-xs text-muted-foreground">Pick a question and I’ll answer it, the way I would across a table.</p>
+    <section id="about" className="wrap split border-t py-20 lg:grid-cols-[2fr_5fr] lg:py-28">
+      <div>
+        <h2 className="display text-5xl">About me</h2>
+        <div className="relative mt-8 aspect-[4/5] max-w-md overflow-hidden rounded">
+          <Image src="/parash-kathmandu-night.webp" alt={`${profile.name} smiling, with the lights of the city at night behind him`} fill unoptimized sizes="448px" className="object-cover" />
         </div>
-        <Tabs defaultValue="0">
-          <TabsList aria-label="Questions">
-            {qa.map((x, i) => <TabsTrigger key={x.q} value={String(i)}>{x.q}</TabsTrigger>)}
-          </TabsList>
-          {qa.map((x, i) => (
-            <TabsContent key={x.q} value={String(i)}>
-              <Card className="min-h-36 p-6 text-lg leading-relaxed sm:p-8 sm:text-xl">{x.a}</Card>
-            </TabsContent>
-          ))}
-        </Tabs>
-      </motion.div>
+      </div>
+      <div>
+        {qa.map((x, i) => (
+          <details key={x.q} name="about" open={i === 0} className="group border-b first:border-t">
+            <summary className="flex items-center justify-between gap-6 pb-4 pt-6 text-2xl font-semibold leading-tight sm:text-3xl">
+              {x.q}<Plus aria-hidden="true" className="-mt-1 size-6 shrink-0 transition-transform duration-300 group-open:rotate-45" />
+            </summary>
+            <p className="max-w-[46rem] pb-8 text-xl">{x.a}</p>
+          </details>
+        ))}
+      </div>
     </section>
   );
 }

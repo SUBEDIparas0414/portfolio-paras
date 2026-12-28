@@ -4,30 +4,48 @@
 
 @layer base {
   :root {
-    /* Base colour: #0F0F0F */
-    --background: 0 0% 5.9%;
-    --foreground: 0 0% 95%;
-    --card: 0 0% 8.5%;
-    --card-foreground: 0 0% 95%;
-    --primary: 231 100% 78%;
-    --primary-foreground: 0 0% 5.9%;
-    --secondary: 0 0% 12%;
-    --secondary-foreground: 0 0% 95%;
-    --muted: 0 0% 12%;
-    --muted-foreground: 0 0% 64%;
-    --accent: 14 100% 79%;
-    --accent-foreground: 0 0% 5.9%;
-    --border: 0 0% 17%;
-    --input: 0 0% 17%;
-    --ring: 231 100% 78%;
-    --radius: 0.9rem;
+    /* Colours from the mountain photo: snow, rock and sky */
+    --background: 212 40% 96%;
+    --foreground: 220 52% 13%;
+    --card: 0 0% 100%;
+    --card-foreground: 220 52% 13%;
+    --primary: 220 52% 13%;
+    --primary-foreground: 212 40% 96%;
+    --secondary: 212 32% 90%;
+    --secondary-foreground: 220 52% 13%;
+    --muted: 212 32% 90%;
+    --muted-foreground: 218 22% 36%;
+    --accent: 214 71% 41%;
+    --accent-foreground: 0 0% 100%;
+    --border: 214 24% 78%;
+    --input: 214 24% 78%;
+    --ring: 214 71% 41%;
+    --radius: 0.25rem;
   }
   * { @apply border-border; }
-  html { scroll-behavior: smooth; }
-  body { @apply bg-background text-foreground font-sans antialiased; }
-  h1, h2, h3 { @apply font-heading tracking-tight; }
+  html { scroll-behavior: smooth; scroll-padding-top: 4rem; }
+  body { @apply bg-background text-foreground font-sans antialiased text-lg leading-normal; }
+  :focus-visible { outline: 2px solid currentColor; outline-offset: 4px; }
 }
+
+@layer components {
+  /* Page width and side margins */
+  .wrap { @apply mx-auto w-full max-w-[1680px] px-5 sm:px-8 lg:px-12; }
+  /* Narrow heading column beside a wide content column */
+  .split { @apply grid gap-x-12 gap-y-8 lg:grid-cols-[1fr_3fr]; }
+  /* The large type. font-stretch narrows the letters */
+  .display { font-stretch: 78%; font-weight: 700; letter-spacing: -0.02em; line-height: 0.95; text-wrap: balance; }
+  .link { @apply underline decoration-1 underline-offset-[5px] hover:decoration-[3px]; }
+}
+
+/* Questions in "About" */
+summary { list-style: none; cursor: pointer; }
+summary::-webkit-details-marker { display: none; }
+
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: .01ms !important; transition: none !important; }
   html { scroll-behavior: auto; }
 }
+
+/* The page stays still behind an open screenshot */
+html:has(dialog[open]) { overflow: hidden; }

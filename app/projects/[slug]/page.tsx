@@ -1,11 +1,9 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
-import { ArrowLeft, ArrowRight, CalendarDays, Clock, Github, Globe } from "lucide-react";
 import { Nav } from "@/components/nav";
 import { Footer } from "@/components/footer";
 import { Gallery } from "@/components/gallery";
-import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { profile, projects } from "@/lib/data";
 import { getScreens } from "@/lib/screens";
@@ -19,7 +17,7 @@ export function generateStaticParams() {
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
   const p = projects.find((x) => x.slug === slug);
-  return p ? { title: `${p.title} — ${profile.name}`, description: p.overview } : {};
+  return p ? { title: `${p.title} | ${profile.name}`, description: p.overview } : {};
 }
 
 export default async function ProjectPage({ params }: Props) {
@@ -30,68 +28,51 @@ export default async function ProjectPage({ params }: Props) {
   const screens = getScreens(slug);
   const next = projects[(i + 1) % projects.length];
 
-  const meta = [
-    p.period && { icon: CalendarDays, label: "Period", value: p.period },
-    p.duration && { icon: Clock, label: "Duration", value: p.duration },
-  ].filter(Boolean) as { icon: typeof Clock; label: string; value: string }[];
+  const facts = [
+    ["Built with", p.stack.join(", ")],
+    ["Period", p.period],
+    ["Duration", p.duration],
+  ].filter(([, value]) => value);
 
   return (
     <>
       <Nav />
-      <main id="top" className="pb-20 pt-10">
-        <div className="container">
-          <Link href="/#work" className="mb-8 inline-flex items-center gap-2 text-sm text-muted-foreground transition-colors hover:text-primary">
-            <ArrowLeft className="size-4" />All projects
-          </Link>
-
-          <header className="max-w-3xl">
-            <Badge className="mb-4">{p.sub}</Badge>
-            <h1 className="text-4xl font-extrabold leading-tight sm:text-6xl">{p.title}</h1>
-            <p className="mt-5 text-lg text-muted-foreground">{p.overview}</p>
-            <div className="mt-7 flex flex-wrap items-center gap-3">
-              {p.live && <Button asChild size="lg"><a href={p.live} target="_blank" rel="noopener noreferrer"><Globe className="size-4" />Visit website</a></Button>}
-              {p.github && <Button asChild size="lg" variant={p.live ? "outline" : "default"}><a href={p.github} target="_blank" rel="noopener noreferrer"><Github className="size-4" />View on GitHub</a></Button>}
-              <Button asChild size="lg" variant="outline"><a href="/#contact">Build something similar</a></Button>
+      <main id="top">
+        <div style={{ backgroundColor: p.color, color: p.ink }}>
+          <header className="wrap pb-14 pt-8 lg:pb-16">
+            <Link href="/#work" className="link inline-block py-2">All projects</Link>
+            <h1 className="display mt-10 text-[clamp(3.5rem,11vw,12rem)] lg:mt-16">{p.title}</h1>
+            <div className="split mt-10">
+              <p className="text-2xl font-semibold leading-snug">{p.sub}</p>
+              <div>
+                <p className="max-w-[50rem] text-xl sm:text-2xl sm:leading-snug">{p.overview}</p>
+                <dl className="mt-8 flex flex-wrap gap-x-12 gap-y-4">
+                  {facts.map(([label, value]) => <div key={label}><dt className="text-base">{label}</dt><dd className="font-semibold">{value}</dd></div>)}
+                </dl>
+                <div className="mt-8 flex flex-wrap items-center gap-x-6 gap-y-3">
+                  {p.live && <Button asChild style={{ backgroundColor: p.ink, color: p.color }}><a href={p.live} target="_blank" rel="noopener noreferrer">Visit website</a></Button>}
+                  {p.github && <Button asChild style={{ backgroundColor: p.ink, color: p.color }}><a href={p.github} target="_blank" rel="noopener noreferrer">Code on GitHub</a></Button>}
+                  <a href="#contact" className="link py-2">Build something similar</a>
+                </div>
+              </div>
             </div>
           </header>
-
-          <dl className="mt-12 grid gap-px overflow-hidden rounded-xl border bg-border sm:grid-cols-3">
-            {meta.map((m) => (
-              <div key={m.label} className="bg-card p-5">
-                <dt className="flex items-center gap-2 text-sm text-muted-foreground"><m.icon className="size-4" />{m.label}</dt>
-                <dd className="mt-1 font-heading text-lg font-bold">{m.value}</dd>
-              </div>
-            ))}
-            <div className={`bg-card p-5 ${meta.length === 0 ? "sm:col-span-3" : ""}`}>
-              <dt className="text-sm text-muted-foreground">Stack</dt>
-              <dd className="mt-2 flex flex-wrap gap-1.5">{p.stack.map((s) => <Badge key={s}>{s}</Badge>)}</dd>
-            </div>
-          </dl>
-
-          {screens.length > 0 && <section className="mt-16">
-            <h2 className="mb-6 text-2xl font-bold sm:text-3xl">Screens</h2>
-            <Gallery shots={screens} title={p.title} />
-          </section>}
-
-          <section className="mt-16 grid gap-8 md:grid-cols-[1fr_2fr]">
-            <h2 className="text-2xl font-bold sm:text-3xl">What I built</h2>
-            <ul className="space-y-4">
-              {p.points.map((x, n) => (
-                <li key={x} className="flex gap-4 border-b pb-4 text-lg last:border-0">
-                  <span className="font-heading font-bold text-primary">{String(n + 1).padStart(2, "0")}</span>{x}
-                </li>
-              ))}
-            </ul>
-          </section>
-
-          <Link href={`/projects/${next.slug}`} className="group mt-20 flex items-center justify-between rounded-2xl border bg-card p-6 transition-colors hover:border-primary/60 sm:p-8">
-            <div>
-              <p className="text-sm text-muted-foreground">Next project</p>
-              <p className="mt-1 font-heading text-2xl font-extrabold sm:text-4xl">{next.title}</p>
-            </div>
-            <ArrowRight className="size-8 text-primary transition-transform group-hover:translate-x-2" />
-          </Link>
+          {screens.length > 0 && <section aria-label="Screens" className="wrap pb-16 lg:pb-24"><Gallery shots={screens} title={p.title} /></section>}
         </div>
+
+        <section className="wrap split py-20 lg:py-28">
+          <h2 className="display text-5xl">What I built</h2>
+          <ul>
+            {p.points.map((x) => <li key={x} className="max-w-[56rem] border-b py-5 text-2xl leading-snug first:border-t">{x}</li>)}
+          </ul>
+        </section>
+
+        <Link href={`/projects/${next.slug}`} style={{ backgroundColor: next.color, color: next.ink }} className="group block focus-visible:-outline-offset-8">
+          <div className="wrap py-14 lg:py-20">
+            <p className="text-xl">Next project</p>
+            <p className="display mt-3 text-[clamp(3rem,8vw,8rem)] decoration-[0.06em] underline-offset-[0.1em] group-hover:underline">{next.title}</p>
+          </div>
+        </Link>
       </main>
       <Footer />
     </>
